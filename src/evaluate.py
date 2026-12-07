@@ -4,16 +4,14 @@ from itertools import chain
 import time
 from pathlib import Path
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import torch
+from matplotlib.figure import Figure
 from sklearn.metrics import (accuracy_score, classification_report,
                              confusion_matrix, precision_recall_fscore_support)
 
-NUM_CLASSES = 21
+from .dataset import NUM_CLASSES
 
 
 def save_json(data, path):
@@ -31,7 +29,7 @@ def evaluate_model(model, loader, device, criterion=None):
     for images, labels in loader:
         images, labels = images.to(device), labels.to(device)
         logits = model(images)
-        if logits.ndim != 2 or logits.shape[1] != NUM_CLASSES:
+        if logits.shape != (labels.shape[0], NUM_CLASSES):
             raise ValueError("Expected model output [B, 21]")
         if criterion is not None:
             # Correct epoch averaging for the mean CrossEntropyLoss, including weights.
@@ -58,9 +56,14 @@ def evaluate_model(model, loader, device, criterion=None):
 def benchmark_inference(model, loader, device, warmup=10, max_images=100):
     """Batch-1 forward latency, excluding decoding, transfer and preprocessing."""
     device = torch.device(device)
+    if warmup < 0 or max_images < 1:
+        raise ValueError("warmup must be nonnegative and max_images must be positive")
     model.eval()
     sample_batches = iter(loader)
-    images, _ = next(sample_batches)
+    first_batch = next(sample_batches, None)
+    if first_batch is None:
+        raise ValueError("Empty inference loader")
+    images, _ = first_batch
     x = images[:1].to(device)
 
     def sync():
@@ -71,12 +74,13 @@ def benchmark_inference(model, loader, device, warmup=10, max_images=100):
         model(x)
     sync()
     durations = []
-    for batch in chain([(images, None)], sample_batches):
-        inputs = batch[0].to(device)
+    for images, _ in chain((first_batch,), sample_batches):
+        inputs = images.to(device)
         for i in range(len(inputs)):
+            image = inputs[i:i+1]
             sync()
             start = time.perf_counter()
-            model(inputs[i:i+1])
+            model(image)
             sync()
             durations.append((time.perf_counter() - start) * 1000)
             if len(durations) >= max_images:
@@ -111,7 +115,8 @@ def export_evaluation(model, loader, device, label_mapping, output_dir,
     matrix = confusion_matrix(y_true, y_pred, labels=ids)
     pd.DataFrame(matrix, index=names, columns=names).to_csv(
         output_dir / f"{prefix}confusion_matrix.csv", encoding="utf-8-sig")
-    fig, ax = plt.subplots(figsize=(10, 9))
+    fig = Figure(figsize=(10, 9))
+    ax = fig.subplots()
     im = ax.imshow(matrix, cmap="Blues")
     fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
     ax.set(xticks=ids, yticks=ids, xlabel="Predicted class ID", ylabel="True class ID",
@@ -125,5 +130,4 @@ def export_evaluation(model, loader, device, label_mapping, output_dir,
                         color="white" if matrix[i, j] > matrix.max() / 2 else "black")
     fig.tight_layout()
     fig.savefig(output_dir / f"{prefix}confusion_matrix.png", dpi=200)
-    plt.close(fig)
     return metrics

@@ -1,5 +1,6 @@
 """Shared training loop: model selection uses validation Macro-F1 only."""
 import random
+from importlib.metadata import version
 from pathlib import Path
 
 import numpy as np
@@ -7,8 +8,9 @@ import pandas as pd
 import torch
 from torch import nn
 
+from .dataset import NUM_CLASSES
 from .evaluate import evaluate_model, save_json
-import matplotlib.pyplot as plt
+from matplotlib.figure import Figure
 
 
 def set_seed(seed=42):
@@ -21,12 +23,12 @@ def set_seed(seed=42):
     torch.backends.cudnn.benchmark = False
 
 
-def make_class_weights(train_dataset, num_classes=21):
+def make_class_weights(train_dataset, num_classes=NUM_CLASSES):
     """Inverse-frequency weights computed on Train only."""
     counts = torch.bincount(torch.tensor(train_dataset.targets, dtype=torch.long),
                            minlength=num_classes)
     if len(counts) != num_classes or (counts == 0).any():
-        raise ValueError("Training dataset must contain all 21 classes")
+        raise ValueError(f"Training dataset must contain all {num_classes} classes")
     return counts.sum().float() / (num_classes * counts.float())
 
 
@@ -37,7 +39,7 @@ def _train_epoch(model, loader, optimizer, criterion, device):
         images, labels = images.to(device), labels.to(device)
         optimizer.zero_grad(set_to_none=True)
         logits = model(images)
-        if logits.ndim != 2 or logits.shape[1] != 21:
+        if logits.shape != (labels.shape[0], NUM_CLASSES):
             raise ValueError("Expected model output [B, 21]")
         loss = criterion(logits, labels)
         loss.backward()
@@ -56,7 +58,8 @@ def _train_epoch(model, loader, optimizer, criterion, device):
 def _save_curves(history, output_dir):
     frame = pd.DataFrame(history)
     for key, ylabel in [("loss", "Loss"), ("accuracy", "Accuracy")]:
-        fig, ax = plt.subplots(figsize=(7, 4))
+        fig = Figure(figsize=(7, 4))
+        ax = fig.subplots()
         ax.plot(frame["epoch"], frame[f"train_{key}"], label="Train")
         ax.plot(frame["epoch"], frame[f"val_{key}"], label="Validation")
         ax.set(xlabel="Epoch", ylabel=ylabel, title=f"{ylabel} curve")
@@ -64,15 +67,14 @@ def _save_curves(history, output_dir):
         ax.grid(alpha=0.2)
         fig.tight_layout()
         fig.savefig(output_dir / f"{key}_curve.png", dpi=200)
-        plt.close(fig)
-    fig, ax = plt.subplots(figsize=(7, 4))
+    fig = Figure(figsize=(7, 4))
+    ax = fig.subplots()
     ax.plot(frame["epoch"], frame["val_macro_f1"], label="Validation Macro-F1")
     ax.set(xlabel="Epoch", ylabel="Macro-F1", title="Validation Macro-F1")
     ax.legend()
     ax.grid(alpha=0.2)
     fig.tight_layout()
     fig.savefig(output_dir / "macro_f1_curve.png", dpi=200)
-    plt.close(fig)
 
 
 def fit(model, loaders, optimizer, criterion, device, *, model_name,
@@ -88,7 +90,7 @@ def fit(model, loaders, optimizer, criterion, device, *, model_name,
         raise ValueError("Use CrossEntropyLoss(reduction='mean')")
     if epochs < 1 or patience < 1:
         raise ValueError("epochs and patience must be positive")
-    if len(label_mapping) != 21 or set(label_mapping.values()) != set(range(21)):
+    if len(label_mapping) != NUM_CLASSES or set(label_mapping.values()) != set(range(NUM_CLASSES)):
         raise ValueError("Invalid label mapping")
     if any(k not in config for k in ("seed", "image_size", "mean", "std", "augmentation")):
         raise ValueError("config must record seed, image_size, mean, std and augmentation")
@@ -99,12 +101,16 @@ def fit(model, loaders, optimizer, criterion, device, *, model_name,
     device = torch.device(device)
     model.to(device)
     criterion.to(device)
-    config = {**config, "model_name": model_name, "num_classes": 21,
+    config = {**config, "model_name": model_name, "num_classes": NUM_CLASSES,
               "epochs": epochs, "early_stopping_patience": patience,
               "optimizer": optimizer.__class__.__name__,
               "learning_rates": [g["lr"] for g in optimizer.param_groups],
+              "loss_function": criterion.__class__.__name__,
               "class_weights": criterion.weight.detach().cpu().tolist() if criterion.weight is not None else None,
               "torch_version": str(torch.__version__), "device": str(device),
+              "dependencies": {name: version(name) for name in (
+                  "torch", "torchvision", "numpy", "pandas", "matplotlib", "scikit-learn", "Pillow"
+              )},
               "selection_metric": "macro_f1"}
     save_json(config, output_dir / "config.json")
     history, best_metrics = [], None
@@ -122,7 +128,7 @@ def fit(model, loaders, optimizer, criterion, device, *, model_name,
         if val["macro_f1"] > best_f1:
             best_f1, stale = val["macro_f1"], 0
             best_metrics = {**val, "best_epoch": epoch}
-            torch.save({"model_name": model_name, "num_classes": 21,
+            torch.save({"model_name": model_name, "num_classes": NUM_CLASSES,
                         "model_state_dict": model.state_dict(), "config": config,
                         "label_mapping": label_mapping, "best_epoch": epoch,
                         "validation_metrics": best_metrics}, checkpoint_path)

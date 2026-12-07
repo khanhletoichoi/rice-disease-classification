@@ -1,86 +1,40 @@
-# Project Tasks
+# Phân công đồ án
 
-## Khanh Le - Team Leader
+## Khanh Le · Trưởng nhóm · Baseline CNN
 
-Branch: feature/cnn
+Nhánh `feature/cnn`, mô hình tại `src/models/cnn.py`.
 
-### Responsibilities
+- Phụ trách `src/dataset.py`, `src/train.py`, `src/evaluate.py`, cấu hình dùng
+  chung và smoke test. Điều phối thay đổi các file dùng chung.
+- Triển khai, huấn luyện và đánh giá Baseline CNN. Viết phần CNN trong báo cáo.
+- Tổng hợp kết quả ba mô hình trên cùng điều kiện đánh giá, chọn checkpoint cho
+  ứng dụng, rà soát tích hợp, báo cáo và gói nộp.
 
-- [ ] Initialize GitHub repository
-- [ ] Prepare shared dataset loader
-- [ ] Implement shared training pipeline
-- [ ] Implement shared evaluation pipeline
-- [ ] Implement baseline CNN
-- [ ] Train and validate CNN
-- [ ] Export CNN checkpoint and metrics
-- [ ] Compare all three models
-- [ ] Integrate project components
-- [ ] Complete CNN report section
-- [ ] Review final report
-- [ ] Verify final submission
+## Phat Duong · MobileNetV2 và dự đoán dùng chung
 
-## Phat Duong - MobileNetV2
+Nhánh `feature/mobilenetv2`, mô hình tại `src/models/mobilenetv2.py`.
 
-Branch: feature/mobilenetv2
+- Thiết lập trọng số pretrained, huấn luyện và đánh giá MobileNetV2. Thử
+  augmentation và class weights trên Train, chọn cấu hình bằng Validation.
+- Phụ trách `src/inference.py`. Thống nhất với Khanh Nguyen cách nạp checkpoint,
+  tiền xử lý ảnh theo cấu hình lưu trong checkpoint và trả về nhãn, độ tin cậy.
+- Phân tích lỗi và viết phần MobileNetV2 trong báo cáo.
 
-### Responsibilities
+## Khanh Nguyen · ResNet18 và Streamlit
 
-- [ ] Implement MobileNetV2
-- [ ] Configure pretrained weights
-- [ ] Train and validate the model
-- [ ] Experiment with data augmentation
-- [ ] Experiment with class weights
-- [ ] Export best model checkpoint
-- [ ] Export training history and metrics
-- [ ] Analyze classification errors
-- [ ] Implement shared prediction interface
-- [ ] Complete MobileNetV2 report section
+Nhánh `feature/resnet18-app`, mô hình tại `src/models/resnet18.py`, ứng dụng trong `app/`.
 
-## Khanh Nguyen - ResNet18 and Application
+- Thiết lập trọng số pretrained, huấn luyện và đánh giá ResNet18. Viết phần ResNet18
+  trong báo cáo.
+- Xây dựng giao diện Streamlit tiếng Việt để tải ảnh, hiển thị nhãn và độ tin cậy.
+  Tích hợp `src/inference.py` với checkpoint do nhóm chọn và kiểm thử ứng dụng.
+- Viết phần ứng dụng trong báo cáo và chuẩn bị demo.
 
-Branch: feature/resnet18-app
+## Bàn giao giữa các thành viên
 
-### Responsibilities
-
-- [ ] Implement ResNet18
-- [ ] Configure pretrained weights
-- [ ] Train and validate the model
-- [ ] Export best model checkpoint
-- [ ] Export training history and metrics
-- [ ] Develop Streamlit application
-- [ ] Implement image upload
-- [ ] Integrate shared prediction interface
-- [ ] Display predicted class and confidence
-- [ ] Test application
-- [ ] Complete ResNet18 report section
-- [ ] Complete application report section
-
-## Milestones
-
-### December 7 - 22:00
-
-- [ ] Repository initialized
-- [ ] Dataset access verified
-- [ ] Shared interfaces agreed
-- [ ] Initial implementation started
-
-### December 8 - 18:00
-
-- [ ] Three models trained at least once
-- [ ] Validation results available
-- [ ] Basic application interface completed
-
-### December 9 - 18:00
-
-- [ ] Model configurations finalized
-- [ ] Final test evaluation completed
-- [ ] Model comparison completed
-- [ ] Application integrated
-- [ ] Individual report sections completed
-
-### December 10 - 14:00
-
-- [ ] Final report completed
-- [ ] Repository reviewed
-- [ ] Application tested
-- [ ] Submission package prepared
+- Mỗi người nộp mã mô hình, cách chạy, cấu hình thực tế, lịch sử huấn luyện, kết
+  quả đánh giá, biểu đồ, đường dẫn checkpoint trên Drive và phần báo cáo của mình.
+  Lưu kết quả nhỏ trong `results/<model>/<run>/` để trưởng nhóm tổng hợp.
+- Mỗi mô hình import qua module riêng. Thống nhất với trưởng nhóm trước khi sửa
+  module dùng chung. Tuân theo [hướng dẫn pipeline](docs/shared_pipeline.md)
+  và [quy trình Git](CONTRIBUTING.md).

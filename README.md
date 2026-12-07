@@ -1,79 +1,51 @@
 # Rice Disease Classification
 
-## Project Overview
+An Introduction to Machine Learning project that classifies rice images into
+21 conditions: 1 healthy, 9 diseases, 8 pests, and 3 nutrient deficiencies.
+The project scope includes Baseline CNN, MobileNetV2, and ResNet18 with
+PyTorch and Torchvision, and a Streamlit inference application.
 
-An image classification system for identifying rice plant
-conditions, including diseases, pests, nutrient deficiencies,
-and healthy plants.
+## Setup
 
-Course: Introduction to Machine Learning
+From the repository root, create a local environment. On Windows PowerShell:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m tests.smoke_test
+```
+
+On macOS or Linux:
+
+```sh
+python -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m tests.smoke_test
+```
+
+For GPU training, use Colab and verify that its PyTorch/Torchvision pair
+works with CUDA. Install project dependencies with
+`python -m pip install -r requirements.txt` from the cloned repository.
+The smoke test uses synthetic images and runs on CPU.
 
 ## Dataset
 
-Source:
-https://huggingface.co/datasets/minhhungg/rice-disease-dataset
+Source revision for [minhhungg/rice-disease-dataset](https://huggingface.co/datasets/minhhungg/rice-disease-dataset):
+`c8ed15d1572a5bdcd6368cb5aa6e2b0de36a44c3`. The original dataset has 37,978 images.
+The processed dataset contains 19,029 RGB JPEGs of size 224 × 224.
 
-Verified revision:
-c8ed15d1572a5bdcd6368cb5aa6e2b0de36a44c3
+| Split | Images |
+| --- | ---: |
+| Train | 13,321 |
+| Validation | 2,858 |
+| Test | 2,850 |
 
-- Original images: 37,978
-- Processed images: 19,029
-- Number of classes: 21
-- Input size: 224 x 224 RGB
-
-| Split      | Images |
-| ---------- | -----: |
-| Train      | 13,321 |
-| Validation |  2,858 |
-| Test       |  2,850 |
-
-## Models
-
-- Baseline CNN
-- MobileNetV2
-- ResNet18
-
-## Technologies
-
-- Python
-- PyTorch
-- Torchvision
-- Google Colab
-- Streamlit
-- Scikit-learn
-
-## Installation
-
-```bash
-pip install -r requirements.txt
-```
-
-## Dataset Access
-
-The processed dataset is stored in a shared Google Drive folder.
-
-Configure the local dataset path before training.
-
-## Evaluation
-
-- Accuracy
-- Macro Precision
-- Macro Recall
-- Macro F1-score
-- Confusion Matrix
-- Inference Time
+In Colab, mount the shared Drive and use
+`/content/drive/MyDrive/RiceProject/processed_dataset`. See the
+[shared pipeline guide](docs/shared_pipeline.md) for the label mapping check,
+training example and evaluation outputs.
 
 ## Team Workflow
 
-See TASKS.md and CONTRIBUTING.md.
-
-## Project Status
-
-- [x] Data collection
-- [x] Data cleaning
-- [x] Exploratory data analysis
-- [x] Data preprocessing
-- [ ] Model training
-- [ ] Model evaluation
-- [ ] Application development
-- [ ] Final report
+See [TASKS.md](TASKS.md) for assignments and deliverables and
+[CONTRIBUTING.md](CONTRIBUTING.md) for branch and review rules.

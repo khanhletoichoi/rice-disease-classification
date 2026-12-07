@@ -3,10 +3,15 @@
 All models use the existing `src/dataset.py` and the fixed dataset splits
 (13,321 Train / 2,858 Validation / 2,850 Test), with the 21-class mapping in
 `config/label_mapping.json`. Keep the test set untouched during model selection.
+Use `config/training.json` as the starting defaults. The training API takes
+explicit parameters, so pass the actual values used for each run. On Colab,
+verify that the Drive copy of `label_mapping.json` exactly matches the repository
+copy before training.
 
 ## Interfaces
 
-Each member implements a constructor in their own `src/models/` module. Models
+Each member implements a constructor in their own `src/models/` module
+listed in [TASKS.md](../TASKS.md). Models
 accept float tensors of shape `[B, 3, 224, 224]` and return raw logits `[B, 21]`.
 Do not apply softmax before CrossEntropyLoss. Record any pretrained weights,
 freezing strategy, architecture arguments, transforms, batch size, scheduler
@@ -32,6 +37,7 @@ RUN_NAME = 'baseline'
 seed = 42
 set_seed(seed)  # before constructing the model and dataloaders
 mapping = load_label_mapping('config/label_mapping.json')
+assert load_label_mapping(DATASET_ROOT / 'label_mapping.json') == mapping
 mean = (0.485, 0.456, 0.406)
 std = (0.229, 0.224, 0.225)
 augmentation = False
@@ -93,7 +99,9 @@ Each run writes `config.json`, `history.csv`, `validation_metrics.json`,
 adds `test_metrics.json`, `classification_report.csv`, `confusion_matrix.csv`
 and `confusion_matrix.png`. The checkpoint on Drive contains model name,
 state dict (`model_state_dict`), preprocessing/configuration, label mapping,
-best epoch and validation metrics. Do not commit `.pth` files or datasets.
+best epoch and validation metrics. The run config records the versions of the
+shared pipeline dependencies. Use the same compatible PyTorch/Torchvision pair
+on Colab for comparable runs. Do not commit `.pth` files or datasets.
 Copy any chosen final run's small result files to GitHub. Save checkpoints and
 results persistently before the Colab runtime ends. Load only trusted checkpoints.
 
@@ -102,9 +110,9 @@ results persistently before the Colab runtime ends. Load only trusted checkpoint
 From the repo root in an environment with the project dependencies installed:
 
 ```sh
-python tests/smoke_test.py
+python -m tests.smoke_test
 ```
 
-This uses temporary synthetic images, a tiny model and one CPU epoch. It checks
+This uses temporary synthetic images, a tiny model and up to three CPU epochs. It checks
 numeric label IDs, loader shapes, class weights, training, checkpoint loading and
 evaluation export. It does not measure real model performance or verify Drive.
