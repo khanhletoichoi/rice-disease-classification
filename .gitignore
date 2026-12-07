@@ -221,3 +221,45 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Datasets
+data/
+dataset/
+processed_dataset/
+RiceProject/
+
+# Model checkpoints
+checkpoints/
+weights/
+*.pth
+*.pt
+*.ckpt
+*.onnx
+
+# Large archives
+*.zip
+*.rar
+*.tar.gz
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# IDE
+.vscode/
+.idea/
+
+# Temporary files
+.DS_Store
+Thumbs.db
+~$*

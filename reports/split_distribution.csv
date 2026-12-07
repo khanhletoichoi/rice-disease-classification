@@ -1,0 +1,22 @@
+﻿label,train,validation,test,Total
+Bệnh Bạc lá (Bacterial leaf blight),1032,221,221,1474
+Bệnh Cháy lá ( Leaf scald ),1169,251,250,1670
+Bệnh Gạch Nâu ( Narrow Brown Spot ),991,213,212,1416
+Bệnh Than Vàng ( False Smut ),35,8,7,50
+Bệnh lúa von (lúa đực) (Rice bakanae disease),70,15,15,100
+Bệnh Đạo ôn lá và cổ bông (Rice leaf and neck blast),700,150,150,1000
+Bệnh Đốm Nâu ( Brown spot ),1099,236,235,1570
+Bệnh Đốm Vằn ( Khô vằn ) ( Sheath Blight ),1104,237,237,1578
+Bọ trĩ ( Thrips ),406,87,87,580
+Healthy,1317,282,282,1881
+K,268,58,57,383
+N,308,66,66,440
+P,233,50,50,333
+Rầy Nâu (Brown Plant Hopper),203,44,43,290
+Sâu cuốn lá lớn ( Rice skipper),333,71,71,475
+Sâu cuốn lá nhỏ ( Rice leaf folder),423,91,91,605
+Sâu gai ( Hispa ),1023,219,219,1461
+Sâu năn ( Muỗi hành )(Rice Gall Midge),554,119,118,791
+Sâu đục thân (Rice yellow stem borer),316,68,67,451
+Sâu đục thân (Sọc nâu )( Chilo suppressalis ),519,111,111,741
+Tungro virus,1218,261,261,1740

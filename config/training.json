@@ -1,0 +1,17 @@
+{
+  "seed": 42,
+  "image_size": 224,
+  "num_classes": 21,
+  "batch_size": 32,
+  "epochs": 15,
+  "learning_rate": 0.001,
+  "optimizer": "Adam",
+  "loss_function": "CrossEntropyLoss",
+  "early_stopping_patience": 4,
+  "selection_metric": "macro_f1",
+  "dataset": {
+    "train": 13321,
+    "validation": 2858,
+    "test": 2850
+  }
+}

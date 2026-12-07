@@ -1,0 +1,23 @@
+{
+    "Bệnh Bạc lá (Bacterial leaf blight)": 0,
+    "Bệnh Cháy lá ( Leaf scald )": 1,
+    "Bệnh Gạch Nâu ( Narrow Brown Spot )": 2,
+    "Bệnh Than Vàng ( False Smut )": 3,
+    "Bệnh lúa von (lúa đực) (Rice bakanae disease)": 4,
+    "Bệnh Đạo ôn lá và cổ bông (Rice leaf and neck blast)": 5,
+    "Bệnh Đốm Nâu ( Brown spot )": 6,
+    "Bệnh Đốm Vằn ( Khô vằn ) ( Sheath Blight )": 7,
+    "Bọ trĩ ( Thrips )": 8,
+    "Healthy": 9,
+    "K": 10,
+    "N": 11,
+    "P": 12,
+    "Rầy Nâu (Brown Plant Hopper)": 13,
+    "Sâu cuốn lá lớn ( Rice skipper)": 14,
+    "Sâu cuốn lá nhỏ ( Rice leaf folder)": 15,
+    "Sâu gai ( Hispa )": 16,
+    "Sâu năn ( Muỗi hành )(Rice Gall Midge)": 17,
+    "Sâu đục thân (Rice yellow stem borer)": 18,
+    "Sâu đục thân (Sọc nâu )( Chilo suppressalis )": 19,
+    "Tungro virus": 20
+}
