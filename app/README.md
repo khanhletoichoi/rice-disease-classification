@@ -3,7 +3,7 @@
 ## 1. Huấn luyện Colab (khuyến nghị)
 1. Upload `rice-resnet18-colab-source.zip` lên MyDrive (ZIP giải nén thẳng ra src/).
 2. Mở `notebooks/03_resnet18_colab.ipynb` trên Colab, chọn GPU và chạy lần lượt.
-3. Kiểm tra quyền đọc `MyDrive/RiceProject/processed_dataset` và ghi `MyDrive/RiceTrainingOutputs/resnet18`.
+3. Kiểm tra quyền đọc `MyDrive/processed_dataset` (lối tắt dataset nhóm; điều chỉnh nếu dùng vị trí khác) và ghi `MyDrive/RiceTrainingOutputs/resnet18`.
 4. Chọn run theo validation Macro-F1, đánh giá Test cuối cùng. Không dùng Test để tuning.
 5. Tải `resnet18-results.zip` từ run đã chọn, giải nén vào `results/resnet18/<run>/`.
 6. Chia sẻ `checkpoints/best_model.pth` qua Drive với trưởng nhóm; không commit checkpoint.
@@ -71,8 +71,9 @@ Sau khi train, add thư mục kết quả run được chọn và cập nhật b
 - PASS: shared smoke test; ResNet18 forward/backward; checkpoint roundtrip;
   preprocessing, top-3, nhãn sai bị từ chối, adapter CNN/ResNet18 theo thiết kế
   (test tự động hiện kiểm ResNet18; không có checkpoint CNN thật).
-- Chưa thực hiện: tải ImageNet weights, training thật, metrics, checkpoint thật,
-  Streamlit UI trực tiếp, tích hợp module của Phat Duong, triển khai cloud.
+- Hoàn thành training và đánh giá ResNet18 trên Tesla T4: run `finetune-20261210T162516405498Z`, epoch tốt nhất 7, Test Accuracy 97.65%, Macro-F1 96.08%. Xem [báo cáo](../reports/resnet18.md).
+- Checkpoint: [best_model.pth](https://drive.google.com/file/d/1zpariDt1wa5bMrqunDBFtdcqZnxudomP/view?usp=drivesdk). Không commit trọng số; xác nhận quyền truy cập với trưởng nhóm.
+- Chưa thực hiện: kiểm thử Streamlit UI với checkpoint thật, tích hợp module của Phat Duong, triển khai cloud.
 - Proposal rộng hơn TASKS.md: Grad-CAM, kiểm soát chất lượng ảnh/ngưỡng từ chối
   có hiệu chỉnh, dashboard, mô tả chi tiết từng lớp. Cần phối hợp nhóm nếu các
   hạng mục đó vẫn bắt buộc. Không tuyên bố hoàn thành khi chưa kiểm chứng.
