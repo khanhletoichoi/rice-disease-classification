@@ -2,52 +2,24 @@
 
 ## Git Workflow
 
-- Do not push directly to main.
-- Work on your assigned feature branch.
-- Pull the latest changes before starting work.
-- Create a Pull Request when a task is completed.
-- Request a review before merging.
-- Do not force-push shared branches.
+1. Start on the feature branch assigned in [TASKS.md](TASKS.md). Update it from
+   `origin/main` before development and resolve any conflicts on the feature branch.
+2. Keep changes to the assigned model or application files. Coordinate edits to
+   shared modules and configuration with the team leader.
+3. Run `python -m tests.smoke_test` and any checks specific to your changes.
+4. Use a descriptive commit message such as `feat: implement baseline CNN`.
+   Push your feature branch and open a pull request into `main` with testing
+   results and relevant run or checkpoint references.
+5. Request review before merging. Do not push directly to `main` or force-push
+   a shared branch.
 
-## Commit Convention
+## Training and Artifacts
 
-Use descriptive commit messages.
-
-Examples:
-
-- feat: implement baseline CNN
-- feat: add MobileNetV2 training pipeline
-- feat: implement ResNet18 classifier
-- feat: add image prediction interface
-- fix: correct dataset label mapping
-- docs: update experimental results
-
-## Training Rules
-
-- Use the same processed dataset and fixed splits.
-- Use the shared label_mapping.json.
-- Apply augmentation only to the training set.
-- Select model checkpoints using validation Macro-F1.
-- Do not tune models using the test set.
-- Record hyperparameters and random seed.
-- Save training history and evaluation results.
-- Store large model checkpoints on Google Drive.
-
-## Daily Updates
-
-Each member reports:
-
-1. Completed tasks
-2. Current tasks
-3. Problems or blockers
-4. Next tasks
-
-## Definition of Done
-
-A task is complete when:
-
-- The implementation runs successfully.
-- Results and instructions are provided.
-- The code is pushed to GitHub.
-- The assigned report section is completed.
-- The Pull Request has been reviewed.
+- Use the fixed Train, Validation, and Test splits and the repository label
+  mapping. Follow the [shared pipeline guide](docs/shared_pipeline.md) for
+  preprocessing, seed, checkpoint selection, metrics, and latency measurement.
+- Apply augmentation and compute class weights on Train only. Use Validation
+  for model selection, then evaluate the selected checkpoint on Test.
+- Include reproduction steps, experiment settings, and actual results with
+  the relevant report section. Use Drive for checkpoints and commit only
+  small result files. Keep datasets and credentials out of Git.

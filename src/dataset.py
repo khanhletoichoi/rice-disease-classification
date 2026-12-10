@@ -34,15 +34,14 @@ class RiceDataset(Dataset):
             if not class_path.is_dir():
                 raise FileNotFoundError(class_path)
 
-            for image_path in sorted(class_path.glob("*.jpg")):
-                self.samples.append((image_path, label_id))
+            images = sorted(path for path in class_path.glob("*.jpg") if path.is_file())
+            if not images:
+                raise ValueError(f"No JPEG images in class directory: {class_path}")
+            self.samples.extend((image_path, label_id) for image_path in images)
 
         self.targets = [
             label for _, label in self.samples
         ]
-
-        if not self.samples:
-            raise ValueError(f"Empty dataset: {split_path}")
 
     def __len__(self):
         return len(self.samples)
@@ -52,6 +51,8 @@ class RiceDataset(Dataset):
         image_path, label = self.samples[index]
 
         with Image.open(image_path) as img:
+            if img.size != (IMAGE_SIZE, IMAGE_SIZE):
+                raise ValueError(f"Expected {IMAGE_SIZE}x{IMAGE_SIZE} image: {image_path}")
             image = img.convert("RGB")
 
         if self.transform:
