@@ -12,11 +12,29 @@ from torch import nn
 from src.dataset import RiceDataset, create_dataloaders, load_label_mapping
 from src.train import fit, make_class_weights, set_seed
 from src.evaluate import export_evaluation
+from src.models.cnn import BaselineCNN
+
+
+def check_baseline_cnn():
+    model = BaselineCNN()
+    model.eval()
+    with torch.inference_mode():
+        assert model(torch.zeros(1, 3, 224, 224)).shape == (1, 21)
+
+    model.train()
+    logits = model(torch.randn(2, 3, 224, 224))
+    assert logits.shape == (2, 21)
+    loss = nn.CrossEntropyLoss()(logits, torch.tensor([0, 20]))
+    assert torch.isfinite(loss)
+    loss.backward()
+    for parameter in model.parameters():
+        assert parameter.grad is not None and torch.isfinite(parameter.grad).all()
 
 
 def main():
     torch.set_num_threads(1)
     set_seed(42)
+    check_baseline_cnn()
     with TemporaryDirectory() as tmp:
         root = Path(tmp)
         data = root / "dataset"

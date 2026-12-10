@@ -113,6 +113,8 @@ From the repo root in an environment with the project dependencies installed:
 python -m tests.smoke_test
 ```
 
-This uses temporary synthetic images, a tiny model and up to three CPU epochs. It checks
-numeric label IDs, loader shapes, class weights, training, checkpoint loading and
-evaluation export. It does not measure real model performance or verify Drive.
+This checks the Baseline CNN's forward and backward passes, then uses temporary
+synthetic images and a tiny model for up to three CPU epochs. It covers numeric
+label IDs, loader shapes, class weights, checkpoint loading and evaluation export.
+Use the [CNN Colab notebook](../notebooks/02_baseline_cnn_colab.ipynb) for the
+Drive checks and the actual baseline run.

@@ -2,6 +2,7 @@
 import random
 from importlib.metadata import version
 from pathlib import Path
+from time import perf_counter
 
 import numpy as np
 import pandas as pd
@@ -79,12 +80,13 @@ def _save_curves(history, output_dir):
 
 def fit(model, loaders, optimizer, criterion, device, *, model_name,
         output_dir, checkpoint_dir, config, label_mapping, epochs=15, patience=4,
-        scheduler=None):
+        scheduler=None, report_epoch_time=False):
     """Train using Train/Validation only, restore best weights, return history and best metrics.
 
     Move model to device before creating optimizer. Config must describe actual
     model construction, preprocessing, seed and experiment hyperparameters.
     CrossEntropyLoss must use reduction='mean'.
+    Enable report_epoch_time to estimate the remaining time after epoch one.
     """
     if not isinstance(criterion, nn.CrossEntropyLoss) or criterion.reduction != "mean":
         raise ValueError("Use CrossEntropyLoss(reduction='mean')")
@@ -115,6 +117,7 @@ def fit(model, loaders, optimizer, criterion, device, *, model_name,
     save_json(config, output_dir / "config.json")
     history, best_metrics = [], None
     best_f1, stale = -1.0, 0
+    first_epoch_start = perf_counter()
     for epoch in range(1, epochs + 1):
         train_loss, train_acc = _train_epoch(model, loaders["train"], optimizer, criterion, device)
         val, _, _ = evaluate_model(model, loaders["validation"], device, criterion)
@@ -140,6 +143,11 @@ def fit(model, loaders, optimizer, criterion, device, *, model_name,
                 scheduler.step(val["loss"])
             else:
                 scheduler.step()
+        if report_epoch_time and epoch == 1:
+            elapsed = perf_counter() - first_epoch_start
+            remaining = elapsed * (epochs - 1)
+            print(f"First epoch: {elapsed:.1f}s | "
+                  f"Estimated remaining at the same pace: {remaining / 60:.1f} min")
         if stale >= patience:
             print(f"Early stopping at epoch {epoch}")
             break
