@@ -230,6 +230,12 @@ RiceProject/
 
 # Model checkpoints
 checkpoints/
+!/checkpoints/
+/checkpoints/**
+!/checkpoints/cnn/
+!/checkpoints/mobilenetv2/
+!/checkpoints/resnet18/
+!/checkpoints/*/.gitkeep
 weights/
 *.pth
 *.pt

@@ -21,6 +21,17 @@ Chỉ chạy lệnh evaluate sau khi chốt run. `--batch-size 16` nếu GPU thi
 Các lần chạy phải dùng thư mục khác nhau. CLI không resume optimizer.
 
 ## 2. Chạy app trên Windows PowerShell
+
+Tải checkpoint đã chọn từ Drive và đặt vào thư mục của mô hình tương ứng.
+Git theo dõi cấu trúc thư mục, còn các tệp trọng số được lưu trên Drive và
+trên máy chạy ứng dụng.
+
+```text
+checkpoints/
+├── cnn/best_model.pth
+├── mobilenetv2/best_model.pth
+└── resnet18/best_model.pth
+```
 Tại thư mục gốc repo:
 
 ```powershell
@@ -28,12 +39,13 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m tests.smoke_test
 .\.venv\Scripts\python.exe -m tests.test_resnet18_app
-$env:RICE_CHECKPOINT = 'D:\RiceTrainingOutputs\resnet18\<run>\checkpoints\best_model.pth'
+$env:RICE_CHECKPOINT = (Resolve-Path '.\checkpoints\resnet18\best_model.pth').Path
 .\.venv\Scripts\python.exe -m streamlit run app/main.py
 ```
 
-Thay đường dẫn bằng checkpoint thật. Hoặc đặt `checkpoints/best_model.pth` ở root.
-Chỉ dùng checkpoint đáng tin cậy. App chạy CPU, không cần GPU.
+Để thử CNN, đổi `resnet18` thành `cnn` trong đường dẫn. App mặc định tìm
+`checkpoints/best_model.pth` nếu chưa đặt `RICE_CHECKPOINT`.
+Dùng checkpoint từ lần huấn luyện của nhóm. App chạy trên CPU.
 Mở `http://localhost:8501`. Test upload ảnh lúa, xem nhãn, confidence, top-3,
 thử ảnh không hợp lệ và checkpoint thiếu. Không dùng checkpoint ngẫu nhiên để demo chất lượng.
 
