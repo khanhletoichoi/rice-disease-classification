@@ -40,20 +40,28 @@ def comparison(runs):
 def render(st, root):
     runs = read_runs(root)
     st.header('Kết quả thực nghiệm')
-    st.caption('Số liệu từ các file test_metrics.json đã xuất; không đánh giá lại khi mở ứng dụng.')
+    st.caption('So sánh Accuracy, Precision, Recall và Macro-F1 trên tập Test.')
     if not runs:
         st.info('Chưa có kết quả Test hợp lệ trong results/.')
         return
     table = comparison(runs)
-    st.dataframe(table,hide_index=True,width='stretch')
-    st.bar_chart(table.set_index('Run')[list(METRICS.values())], y_label='Điểm (%)')
+    model_names = table['Run'].str.split(' / ', n=1).str[0]
+    chart = table[list(METRICS.values())].set_axis(model_names if model_names.is_unique else table['Run'])
+    chart.index.name = 'Mô hình'
+    with st.container(border=True):
+        st.bar_chart(chart, y_label='Điểm (%)', stack=False, height=300)
+        st.dataframe(table, hide_index=True, width='stretch', column_config={
+            'Dataset revision': None,
+            **{metric: st.column_config.NumberColumn(format='%.2f%%') for metric in METRICS.values()},
+        })
     if table['Dataset revision'].nunique()!=1 or 'Không ghi' in table['Dataset revision'].values or table['Test N'].nunique()!=1:
         st.warning('Cần kiểm tra cùng phiên bản dataset và tập Test trước khi so sánh.')
     preferred = next((name for name in runs if name.startswith('MobileNetV2 /')),next(iter(runs)))
     selected = st.selectbox('Chi tiết lần chạy',list(runs),index=list(runs).index(preferred))
     path,metrics,cfg = runs[selected]
     cols = st.columns(4)
-    for col,(key,title) in zip(cols,METRICS.items()): col.metric(title,f'{metrics[key]:.2%}')
+    for col,(key,title) in zip(cols,METRICS.items()):
+        col.metric(title, f'{metrics[key]:.2%}', border=True)
     st.caption(f"Số ảnh Test: {metrics.get('num_samples','—')} · Loss: {metrics.get('loss','—')}")
     for filename,title in [('accuracy_curve.png','Accuracy'),('loss_curve.png','Loss'),('macro_f1_curve.png','Validation Macro-F1'),('confusion_matrix.png','Ma trận nhầm lẫn')]:
         if (path/filename).is_file():

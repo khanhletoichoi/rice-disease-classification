@@ -113,9 +113,13 @@ class SharedPredictor:
             return validate_prediction(self.predict(image))
 
     @cached_property
-    def supports_gradcam(self):
+    def model_name(self):
         checkpoint = torch.load(self.path, map_location='cpu', weights_only=True)
-        return checkpoint['model_name'] == 'resnet18'
+        return checkpoint['model_name']
+
+    @property
+    def supports_gradcam(self):
+        return self.model_name == 'resnet18'
 
     def gradcam(self, image, label):
         # Use same checkpoint, independently verify target agrees with shared prediction.
