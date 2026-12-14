@@ -1,0 +1,49 @@
+{
+  "scope": "model_forward_only",
+  "device": "cpu",
+  "platform": "Windows AMD64",
+  "processor": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
+  "torch_version": "2.15.0+cpu",
+  "torch_threads": 1,
+  "interop_threads": 1,
+  "batch_size": 1,
+  "dtype": "torch.float32",
+  "input": "seeded_uniform_rgb_3x224x224",
+  "seed": 42,
+  "warmup_per_repeat": 20,
+  "images_per_repeat": 100,
+  "repeats": 3,
+  "models": {
+    "cnn": {
+      "run": "baseline",
+      "median_ms": 45.26239999950121,
+      "mean_ms": 46.97796200000388,
+      "repeat_medians_ms": [
+        43.621700000585406,
+        45.26239999950121,
+        50.45235000034154
+      ]
+    },
+    "resnet18": {
+      "run": "finetune-20261210T162516405498Z",
+      "median_ms": 82.80690000037794,
+      "mean_ms": 85.9273203333699,
+      "repeat_medians_ms": [
+        82.80690000037794,
+        74.86044999996011,
+        95.3442999998515
+      ]
+    },
+    "mobilenetv2": {
+      "run": "aug",
+      "median_ms": 30.87245000006078,
+      "mean_ms": 33.77819166666086,
+      "repeat_medians_ms": [
+        30.87245000006078,
+        30.700200000410405,
+        32.80249999988882
+      ]
+    }
+  },
+  "missing": {}
+}
