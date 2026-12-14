@@ -1,4 +1,4 @@
-"""Shared inference bridge with local ResNet18 Grad-CAM.
+"""Shared inference bridge with Grad-CAM for the three RiceCare models.
 Expected shared contract: load_predictor(path, device='cpu') -> callable(PIL.Image).
 Output: label, confidence [0,1], optional top3 (same row schema).
 """
@@ -10,6 +10,8 @@ import torch
 from PIL import Image, ImageOps
 from src.dataset import load_label_mapping
 from src.inference import ROOT, preprocess
+
+GRADCAM_MODELS = {'cnn', 'mobilenetv2', 'resnet18'}
 
 
 def padded_image(image, config):
@@ -46,9 +48,15 @@ class LocalPredictor:
         if self.name == 'resnet18':
             from src.models.resnet18 import build_resnet18
             model = build_resnet18(pretrained=False)
+            self.target_layer = model.layer4[-1]
         elif self.name == 'cnn':
             from src.models.cnn import BaselineCNN
             model = BaselineCNN()
+            self.target_layer = model.features[2]
+        elif self.name == 'mobilenetv2':
+            from src.models.mobilenetv2 import build_mobilenetv2
+            model = build_mobilenetv2(pretrained=False)
+            self.target_layer = model.features[-1]
         else:
             raise ValueError('This model needs the shared src/inference.py integration')
         model.load_state_dict(checkpoint['model_state_dict'], strict=True)
@@ -70,12 +78,10 @@ class LocalPredictor:
 
     def gradcam(self, image, label):
         """Return overlay in padded 224x224 model coordinates, plus heatmap."""
-        if self.name != 'resnet18':
-            raise ValueError('Grad-CAM is implemented for ResNet18 only')
         target = self.mapping[label]
         features = []
         with self.lock, torch.enable_grad():
-            handle = self.model.layer4[-1].register_forward_hook(lambda _, __, output: features.append(output))
+            handle = self.target_layer.register_forward_hook(lambda _, __, output: features.append(output))
             try:
                 x = preprocess(image, self.config).to(self.device).requires_grad_(True)
                 logits = self.model(x)
@@ -119,12 +125,12 @@ class SharedPredictor:
 
     @property
     def supports_gradcam(self):
-        return self.model_name == 'resnet18'
+        return self.model_name in GRADCAM_MODELS
 
     def gradcam(self, image, label):
         # Use same checkpoint, independently verify target agrees with shared prediction.
         if not self.supports_gradcam:
-            raise ValueError('Grad-CAM is implemented for ResNet18 only')
+            raise ValueError(f'Grad-CAM is not available for {self.model_name}')
         with self.lock:
             if self.explainer is None:
                 self.explainer = LocalPredictor(self.path, self.device)
