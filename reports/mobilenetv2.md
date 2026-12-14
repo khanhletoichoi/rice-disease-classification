@@ -36,40 +36,16 @@ python -m src.train_mobilenetv2 evaluate --dataset-root ../data/processed --run-
 
 Checkpoint nằm ở `checkpoints/best_model.pth` trong thư mục run. Streamlit dùng trực tiếp checkpoint qua biến môi trường `RICE_CHECKPOINT`. Chỉ dùng `--measure-latency` khi đo các mô hình trên cùng thiết bị và cùng cấu hình runtime.
 
-## Kết quả thực nghiệm
+## Kết quả thực nghiệm (Google Colab T4)
 
-| Cấu hình | Số epoch đã chạy | Epoch được chọn | Validation Accuracy | Validation Macro-F1 |
-| --- | ---: | ---: | ---: | ---: |
-| plain | 15 | 14 | 99.02% | 98.31583% |
-| aug | 15 | 14 | 98.95% | 98.07570% |
-| aug-weighted | 15 | 15 | 99.13% | 98.31793% |
+Ba cấu hình dùng seed 42, batch size 32, learning rate 0.0001, tối đa 15 epoch và early stopping patience 4. Chọn cấu hình theo Validation Macro-F1; chỉ đánh giá Test một lần trên cấu hình được chọn.
 
-Ở cấu hình không trọng số, augmentation làm Validation Macro-F1 giảm 0.24 điểm phần trăm. Khi bật augmentation, dùng trọng số lớp làm chỉ số này tăng 0.24 điểm phần trăm. So sánh này dựa trên một seed cố định.
+| Cấu hình | Epoch tốt nhất | Validation Accuracy | Validation Macro-F1 |
+| --- | ---: | ---: | ---: |
+| plain | 6 | 98.57% | 97.66% |
+| aug | 12 | 99.09% | 98.29% |
+| aug-weighted | 9 | 98.95% | 98.17% |
 
-Chọn checkpoint **aug-weighted**, epoch **15**. Trên **2.850 ảnh Test**, mô hình đạt Accuracy **98.88%**, Macro-Precision **98.05%**, Macro-Recall **98.01%** và Macro-F1 **97.98%**.
+Chọn checkpoint **aug**, epoch **12**. Trên **2.850 ảnh Test**, cấu hình này đạt Accuracy **98.91%**, Macro-Precision **98.14%**, Macro-Recall **98.15%** và Macro-F1 **98.13%**. Kết quả chi tiết, cấu hình, lịch sử, biểu đồ và báo cáo phân loại nằm trong [thư mục kết quả](../results/mobilenetv2); bản tóm tắt là [summary.json](../results/mobilenetv2/summary.json).
 
-### Phân tích lỗi
-
-Các nhầm lẫn có số mẫu cao nhất trong ma trận Test gồm:
-
-- K được dự đoán thành P ở 10 ảnh.
-- Sâu đục thân (Sọc nâu )( Chilo suppressalis ) được dự đoán thành Sâu đục thân (Rice yellow stem borer) ở 3 ảnh.
-- Bệnh Gạch Nâu ( Narrow Brown Spot ) được dự đoán thành Bệnh Đốm Nâu ( Brown spot ) ở 3 ảnh.
-
-Ba lớp có recall thấp nhất trong lần chạy này:
-
-- K: recall 82.46% trên 57 ảnh.
-- P: recall 92.00% trên 50 ảnh.
-- Sâu đục thân (Sọc nâu )( Chilo suppressalis ): recall 95.50% trên 111 ảnh.
-
-Tỷ lệ recall của các lớp ít mẫu có thể thay đổi rõ rệt chỉ từ một vài ảnh. Ma trận nhầm lẫn ghi nhận dạng lỗi theo nhãn. Muốn kết luận nguyên nhân từ hình thái hoặc chất lượng ảnh cần xem lại các ảnh dự đoán sai.
-
-- [Kết quả của ba cấu hình](../results/mobilenetv2)
-- Checkpoint được chọn lưu cục bộ tại `checkpoints/mobilenetv2/best_model.pth`.
-- [Báo cáo theo lớp](../results/mobilenetv2/aug-weighted/classification_report.csv) và [ma trận nhầm lẫn](../results/mobilenetv2/aug-weighted/confusion_matrix.png)
-
-Môi trường đã chạy trên NVIDIA GeForce RTX 4050 Laptop GPU, PyTorch 2.11.0+cu128 và scikit-learn 1.6.1. Phiên bản đầy đủ và thiết lập của mỗi nghiệm thức nằm trong `results/config.json`.
-
-Đã kiểm tra bảng nhãn, số ảnh theo từng lớp, tên ảnh không trùng giữa các tập và ảnh RGB 224×224. Kiểm thử pipeline, suy luận ResNet18 và kiểm thử checkpoint MobileNetV2/CNN đều đạt. Hàm suy luận cũng đã nạp checkpoint thật để kiểm tra trên một ảnh Train.
-
-Checkpoint đã được kiểm tra trên CPU. Bản checkpoint hiện lưu local tại `checkpoints/mobilenetv2/best_model.pth` vì thư mục Drive của nhóm từ chối quyền tải lên.
+Thí nghiệm chạy trên GPU **Tesla T4** với PyTorch **2.14.1+cu130**. Checkpoint được chọn lưu cục bộ tại `checkpoints/mobilenetv2/best_model.pth`; theo quy ước dự án, checkpoint không được commit lên Git.

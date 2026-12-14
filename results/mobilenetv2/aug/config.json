@@ -29,13 +29,13 @@
     128
   ],
   "resize_interpolation": "LANCZOS",
-  "num_workers": 4,
+  "num_workers": 2,
   "augmentation_operations": [
     "RandomHorizontalFlip(p=0.5)",
     "RandomRotation(10, fill=128)",
     "ColorJitter(0.1, 0.1, 0.1)"
   ],
-  "gpu_name": "NVIDIA GeForce RTX 4050 Laptop GPU",
+  "gpu_name": "Tesla T4",
   "model_name": "mobilenetv2",
   "num_classes": 21,
   "epochs": 15,
@@ -46,14 +46,14 @@
   ],
   "loss_function": "CrossEntropyLoss",
   "class_weights": null,
-  "torch_version": "2.11.0+cu128",
+  "torch_version": "2.14.1+cu130",
   "device": "cuda",
   "dependencies": {
-    "torch": "2.11.0+cu128",
-    "torchvision": "0.26.0+cu128",
-    "numpy": "2.5.4",
-    "pandas": "3.1.2",
-    "matplotlib": "3.11.2",
+    "torch": "2.14.1+cu130",
+    "torchvision": "0.29.1+cu130",
+    "numpy": "2.4.6",
+    "pandas": "2.2.3",
+    "matplotlib": "3.10.0",
     "scikit-learn": "1.6.1",
     "Pillow": "13.0.0"
   },
