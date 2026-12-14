@@ -10,9 +10,10 @@ python -m pip install -r app/requirements.txt
 python -m streamlit run app/main.py
 ```
 
-Mở `http://localhost:8501`. App mặc định dùng
-`checkpoints/mobilenetv2/best_model.pth`, checkpoint **MobileNetV2 aug, epoch 12**
-đã có trong repo. Với checkpoint khác, đặt `RICE_CHECKPOINT` trước khi chạy.
+Mở `http://localhost:8501`. App mở Dashboard trước. Trong **Nhận diện**, chọn
+**MobileNetV2**, **ResNet18** hoặc **Baseline CNN**. Mỗi mô hình dùng file
+`checkpoints/<tên_mô_hình>/best_model.pth`. App chọn **MobileNetV2 aug, epoch 12**
+theo mặc định. Có thể đặt `RICE_CHECKPOINT` để thay checkpoint mặc định.
 Ví dụ, sau khi tải checkpoint ResNet18 từ Drive vào máy:
 
 ```powershell
@@ -20,8 +21,8 @@ $env:RICE_CHECKPOINT = (Resolve-Path '.\checkpoints\resnet18\best_model.pth').Pa
 python -m streamlit run app/main.py
 ```
 
-Giữ file trọng số CNN và ResNet18 tại `checkpoints/cnn/` và
-`checkpoints/resnet18/` trên máy. Checkpoint ResNet18 được bàn giao ở
+Đặt file trọng số CNN và ResNet18 tại `checkpoints/cnn/` và
+`checkpoints/resnet18/` để chuyển mô hình từ giao diện. Checkpoint ResNet18 được bàn giao ở
 [Drive](https://drive.google.com/file/d/1zpariDt1wa5bMrqunDBFtdcqZnxudomP/view?usp=drivesdk).
 Notebook huấn luyện và kết quả của run đã chọn nằm trong
 [báo cáo ResNet18](../reports/resnet18.md) và
@@ -32,7 +33,9 @@ Notebook huấn luyện và kết quả của run đã chọn nằm trong
 - **Nhận diện** nhận JPG/JPEG/PNG, kiểm tra kích thước, độ sáng, độ tương phản và
   độ nét. App dùng `src.inference.load_predictor` để hiển thị Top-3 và điểm
   Softmax. Ngưỡng kiểm tra ảnh và ngưỡng Softmax hiện là các thiết lập minh họa
-  chưa hiệu chuẩn. Grad-CAM hiển thị khi dùng ResNet18.
+  chưa hiệu chuẩn. Ngưỡng Softmax mặc định là 70%. Thay đổi ngưỡng chỉ thay đổi
+  quyết định hiển thị kết luận sơ bộ. Grad-CAM hiển thị khi dùng ResNet18 và
+  điểm đạt ngưỡng.
 - **Dashboard** đọc kết quả Test đã lưu và dùng run `aug` đã chốt cho
   MobileNetV2. Trang **Hướng dẫn** giải thích cách chọn ảnh và đọc kết quả.
 
@@ -48,7 +51,7 @@ python -m tests.test_app_features
 
 1. Đăng nhập bằng tài khoản GitHub có quyền quản trị repo và cấp cho Streamlit
    quyền đọc repo riêng tư. Trong **Create app**, chọn
-   `khanhletoichoi/rice-disease-classification`, nhánh `feature/cnn` và
+   `khanhletoichoi/rice-disease-classification`, nhánh `main` và
    entrypoint `app/main.py`. Chọn **Python 3.12** trong **Advanced settings**.
 2. App mặc định dùng checkpoint MobileNetV2 có trong repo. Nếu muốn ghi rõ
    đường dẫn, đặt trong **Secrets**:
