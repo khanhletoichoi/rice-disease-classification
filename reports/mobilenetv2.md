@@ -48,4 +48,4 @@ Ba cấu hình dùng seed 42, batch size 32, learning rate 0.0001, tối đa 15 
 
 Chọn checkpoint **aug**, epoch **12**. Trên **2.850 ảnh Test**, cấu hình này đạt Accuracy **98.91%**, Macro-Precision **98.14%**, Macro-Recall **98.15%** và Macro-F1 **98.13%**. Kết quả chi tiết, cấu hình, lịch sử, biểu đồ và báo cáo phân loại nằm trong [thư mục kết quả](../results/mobilenetv2); bản tóm tắt là [summary.json](../results/mobilenetv2/summary.json).
 
-Thí nghiệm chạy trên GPU **Tesla T4** với PyTorch **2.14.1+cu130**. Checkpoint được chọn lưu cục bộ tại `checkpoints/mobilenetv2/best_model.pth`; theo quy ước dự án, checkpoint không được commit lên Git.
+Thí nghiệm chạy trên GPU **Tesla T4** với PyTorch **2.14.1+cu130**. Checkpoint được chọn lưu tại `checkpoints/mobilenetv2/best_model.pth` trong nhánh `feature/mobilenetv2`.
