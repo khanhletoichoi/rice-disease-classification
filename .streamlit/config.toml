@@ -5,6 +5,7 @@ backgroundColor = "#F8FAF7"
 secondaryBackgroundColor = "#EDF4ED"
 textColor = "#1E3428"
 borderColor = "#D3E2D6"
+paddingTop = "1rem"
 chartCategoricalColors = ["#287349", "#477795", "#A16D31", "#688451"]
 showSidebarBorder = true
 

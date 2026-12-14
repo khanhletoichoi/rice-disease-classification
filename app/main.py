@@ -191,7 +191,9 @@ def predict_page():
 
 st.set_page_config(page_title='RiceCare | Nhận diện cây lúa', page_icon='🌾', layout='wide')
 st.sidebar.title('RiceCare')
-page = st.sidebar.radio('Điều hướng', ['Dashboard', 'Nhận diện', 'Hướng dẫn'])
+if st.sidebar.button('Trang chủ', icon=':material/home:', width='stretch'):
+    st.session_state['rice_page'] = 'Dashboard'
+page = st.sidebar.radio('Điều hướng', ['Dashboard', 'Nhận diện', 'Hướng dẫn'], key='rice_page')
 if page == 'Dashboard':
     render_dashboard(st, ROOT / 'results')
 elif page == 'Nhận diện':
