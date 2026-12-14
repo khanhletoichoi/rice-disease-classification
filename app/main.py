@@ -96,8 +96,10 @@ def render_result(result, threshold, show_cam, predictor, image):
     for item in result.get('top3') or [result]:
         probability = float(item['confidence'])
         st.progress(probability, text=f"{label(item['label'])} · {probability:.2%}")
-    if show_cam and accepted:
+    if show_cam:
         with st.expander('Vùng ảnh mô hình chú ý · Grad-CAM', expanded=True):
+            if not accepted:
+                st.caption('Bản đồ giải thích dự đoán đứng đầu. Điểm chưa đạt ngưỡng kết luận.')
             try:
                 if 'rice_cam' not in st.session_state:
                     with st.spinner('Đang tính bản đồ nhiệt…'):
@@ -202,7 +204,7 @@ else:
     st.header('Hướng dẫn sử dụng', anchor=False)
     st.markdown('''
 1. Mở **Nhận diện**, chọn một mô hình và tải ảnh cây lúa JPG hoặc PNG rõ nét.
-2. Bấm **Phân tích ảnh** để xem ba lớp có điểm Softmax cao nhất. Có thể bật **Hiển thị Grad-CAM** cho cả ba mô hình. Bản đồ nhiệt xuất hiện khi điểm đạt ngưỡng.
-3. Giữ ngưỡng mặc định **70%** khi demo. Nếu điểm cao nhất thấp hơn ngưỡng, app chỉ hiển thị Top-3 tham khảo.
+2. Bấm **Phân tích ảnh** để xem ba lớp có điểm Softmax cao nhất. Bật **Hiển thị Grad-CAM** để xem bản đồ nhiệt của dự đoán đứng đầu.
+3. Giữ ngưỡng mặc định **70%** khi demo. Nếu điểm cao nhất thấp hơn ngưỡng, app thông báo chưa đủ điểm kết luận. Top-3 và Grad-CAM vẫn dùng được để tham khảo.
 ''')
     st.caption('Ngưỡng chất lượng ảnh và Softmax hiện là các thiết lập minh họa, chưa được hiệu chuẩn trên Validation.')
