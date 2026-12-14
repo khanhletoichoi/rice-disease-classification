@@ -13,6 +13,8 @@ from app.quality import assess, decode_image, decide
 from app.checkpoint import sha256, resolve_checkpoint
 from app.dashboard import comparison, read_runs
 from app.predictor import load_predictor, validate_prediction
+from src.models.cnn import BaselineCNN
+from src.models.mobilenetv2 import build_mobilenetv2
 from src.models.resnet18 import build_resnet18
 from src.dataset import load_label_mapping
 
@@ -53,18 +55,28 @@ class AppFeatures(unittest.TestCase):
         with self.assertRaises(ValueError): validate_prediction({'label':'Healthy','confidence':.9,'top3':[{'label':'K','confidence':.9}]})
 
     def test_gradcam_checkpoint(self):
-        with TemporaryDirectory() as d:
-            path = Path(d)/'test.pth'
-            model = build_resnet18(pretrained=False)
-            torch.save(dict(model_name='resnet18',num_classes=21,model_state_dict=model.state_dict(),label_mapping=self.mapping,config=dict(image_size=224,resize='aspect_ratio_preserving_pad',padding_color=[128]*3,mean=[.485,.456,.406],std=[.229,.224,.225])),path)
-            from app.predictor import local_predictor
-            p = local_predictor(path)
-            first = p(self.image)
-            cam,heat = p.gradcam(self.image,first['label'])
-            self.assertEqual(cam.size,(224,224)); self.assertEqual(heat.size,(224,224))
-            self.assertEqual(first,p(self.image))
-            self.assertFalse(p.model.layer4[-1]._forward_hooks)
-            self.assertTrue(all(x.grad is None for x in p.model.parameters()))
+        configs = (
+            ('cnn', BaselineCNN),
+            ('mobilenetv2', lambda: build_mobilenetv2(pretrained=False)),
+            ('resnet18', lambda: build_resnet18(pretrained=False)),
+        )
+        config = dict(image_size=224, resize='aspect_ratio_preserving_pad', padding_color=[128]*3,
+                      mean=[.485, .456, .406], std=[.229, .224, .225])
+        with TemporaryDirectory() as directory:
+            for name, build in configs:
+                with self.subTest(model=name):
+                    path = Path(directory) / f'{name}.pth'
+                    torch.save(dict(model_name=name, num_classes=21, model_state_dict=build().state_dict(),
+                                    label_mapping=self.mapping, config=config), path)
+                    predictor = load_predictor(path)
+                    first = predictor(self.image)
+                    self.assertTrue(predictor.supports_gradcam)
+                    overlay, heat = predictor.gradcam(self.image, first['label'])
+                    self.assertEqual(overlay.size, (224, 224))
+                    self.assertEqual(heat.size, (224, 224))
+                    self.assertEqual(first, predictor(self.image))
+                    self.assertFalse(predictor.explainer.target_layer._forward_hooks)
+                    self.assertTrue(all(p.grad is None for p in predictor.explainer.model.parameters()))
 
     def test_cloud_download_integrity(self):
         with TemporaryDirectory() as d:

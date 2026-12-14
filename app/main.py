@@ -202,7 +202,7 @@ else:
     st.header('Hướng dẫn sử dụng', anchor=False)
     st.markdown('''
 1. Mở **Nhận diện**, chọn một mô hình và tải ảnh cây lúa JPG hoặc PNG rõ nét.
-2. Bấm **Phân tích ảnh** để xem ba lớp có điểm Softmax cao nhất. Với ResNet18, có thể xem Grad-CAM khi điểm đạt ngưỡng.
+2. Bấm **Phân tích ảnh** để xem ba lớp có điểm Softmax cao nhất. Có thể bật **Hiển thị Grad-CAM** cho cả ba mô hình. Bản đồ nhiệt xuất hiện khi điểm đạt ngưỡng.
 3. Giữ ngưỡng mặc định **70%** khi demo. Nếu điểm cao nhất thấp hơn ngưỡng, app chỉ hiển thị Top-3 tham khảo.
 ''')
     st.caption('Ngưỡng chất lượng ảnh và Softmax hiện là các thiết lập minh họa, chưa được hiệu chuẩn trên Validation.')
