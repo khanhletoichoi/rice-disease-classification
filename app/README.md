@@ -35,7 +35,7 @@ Notebook huấn luyện và kết quả của run đã chọn nằm trong
   Softmax. Ngưỡng kiểm tra ảnh và ngưỡng Softmax hiện là các thiết lập minh họa
   chưa hiệu chuẩn. Ngưỡng Softmax mặc định là 70%. Thay đổi ngưỡng chỉ thay đổi
   quyết định hiển thị kết luận sơ bộ. Có thể bật Grad-CAM cho cả ba mô hình.
-  Bản đồ nhiệt xuất hiện khi điểm đạt ngưỡng.
+  Khi có dự đoán, bản đồ nhiệt giải thích lớp đứng đầu kể cả khi điểm thấp hơn ngưỡng.
 - **Dashboard** đọc kết quả Test đã lưu và dùng run `aug` đã chốt cho
   MobileNetV2. Trang **Hướng dẫn** giải thích cách chọn ảnh và đọc kết quả.
 
