@@ -45,6 +45,11 @@ In Colab, mount the shared Drive and use
 [shared pipeline guide](docs/shared_pipeline.md) for the label mapping check,
 training example and evaluation outputs.
 
+## Streamlit
+
+To run or deploy the Streamlit app with the selected MobileNetV2 checkpoint,
+see [the app guide](app/README.md).
+
 ## Team Workflow
 
 See [TASKS.md](TASKS.md) for assignments and deliverables and
