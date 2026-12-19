@@ -1,59 +1,123 @@
-# RiceCare – ResNet18 và Streamlit
+# RiceCare · Ứng dụng Streamlit
 
-## Chạy local
+## Chạy trên máy
 
-Tại thư mục gốc repo trên PowerShell, với Python 3.11 hoặc 3.12 và môi trường đã cài dependencies:
+Từ thư mục gốc repo, dùng Python 3.12 và cài phụ thuộc dành cho app.
+`app/requirements.txt` khóa phiên bản Streamlit và cặp PyTorch/Torchvision CPU.
 
 ```powershell
-python -m pip install -r requirements.txt
-python -m tests.smoke_test
-python -m tests.test_resnet18_app
-python -m tests.test_app_features
+python -m pip install -r app/requirements.txt
 python -m streamlit run app/main.py
 ```
 
-Nếu Streamlit cũ, nâng cấp `python -m pip install "streamlit>=1.45,<2"`. Đặt checkpoint đáng tin cậy tại `checkpoints/best_model.pth` hoặc dùng biến môi trường `RICE_CHECKPOINT`. Mở http://localhost:8501. Không commit checkpoint, dữ liệu hoặc secrets. Chạy CPU, không cần huấn luyện lại.
+Mở `http://localhost:8501`. App mở Dashboard trước. Trong **Nhận diện**, chọn
+**MobileNetV2**, **ResNet18** hoặc **Baseline CNN**. Mỗi mô hình dùng file
+`checkpoints/<tên_mô_hình>/best_model.pth`. App chọn **MobileNetV2 aug, epoch 12**
+theo mặc định. Có thể đặt `RICE_CHECKPOINT` để thay checkpoint mặc định.
+Ví dụ, sau khi tải checkpoint ResNet18 từ Drive vào máy:
 
-Checkpoint ResNet18 đã chọn: [best_model.pth](https://drive.google.com/file/d/1zpariDt1wa5bMrqunDBFtdcqZnxudomP/view?usp=drivesdk), epoch 7, 44.83 MB, SHA-256 `74eea26349f6615d08a5a94fb3bd06c56e1237e21e691427cd011a560350c726`. Run `finetune-20261210T162516405498Z`; Accuracy 97.65%, Macro-F1 96.08%. Xem [báo cáo](../reports/resnet18.md).
-
-## Chức năng
-
-- Nhận diện 21 lớp; Top-3 khi backend cung cấp; hiển thị điểm Softmax, ngưỡng từ chối mặc định 0.70 (điều chỉnh từ 0.50–0.95).
-- Kiểm tra dữ liệu JPG/PNG thật, 10 MB, 25 triệu pixel; kiểm tra kích thước, độ sáng, độ tương phản và độ nét bằng Laplacian. Ảnh không đạt bị chặn dự đoán. Các ngưỡng cố định chỉ là heuristic chưa hiệu chuẩn; không phải bộ phát hiện ảnh ngoài phân bố.
-- Grad-CAM cho ResNet18, tính gradient của logit theo activation `layer4[-1]`. Overlay đúng hệ tọa độ ảnh đã padding 224×224. Không kết luận vị trí tổn thương từ heatmap. Nếu shared predictor trả top-1 khác local explainer, không hiển thị Grad-CAM.
-- Dashboard đọc `results/<model>/<run>/test_metrics.json`, cấu hình, report và biểu đồ PNG thật. MobileNetV2 chỉ xuất hiện sau khi có results thật; không tự chọn run theo Test hay bịa số liệu.
-
-## Handoff inference với Phat Duong
-
-App ưu tiên `src.inference.load_predictor(checkpoint_path, device='cpu')` trả callable nhận PIL RGB image. Contract:
-
-```python
-{'label': 'Healthy', 'confidence': 0.8,
- 'top3': [{'label': 'Healthy', 'confidence': 0.8}]}
+```powershell
+$env:RICE_CHECKPOINT = (Resolve-Path '.\checkpoints\resnet18\best_model.pth').Path
+python -m streamlit run app/main.py
 ```
 
-`label` phải là key trong mapping, confidence là fraction [0,1], top3 tùy chọn tối đa 3 mục sắp xếp giảm dần, top1 khớp result. Nếu module thật không có, fallback hỗ trợ ResNet18/CNN. Nếu module tồn tại nhưng API khác hoặc thiếu dependency, báo lỗi thay vì âm thầm fallback. Không sửa file do Phat Duong sở hữu. Sau khi merge, chạy lại 3 bộ test và xác nhận UI ghi `src.inference (shared)`; kiểm tra Top-3/Grad-CAM với checkpoint do nhóm chọn. Grad-CAM hiện chỉ hỗ trợ ResNet18; checkpoint MobileNetV2 cần shared backend và cơ chế giải thích tương ứng.
+Đặt file trọng số CNN và ResNet18 tại `checkpoints/cnn/` và
+`checkpoints/resnet18/` để chuyển mô hình từ giao diện. Checkpoint ResNet18 được bàn giao ở
+[Drive](https://drive.google.com/file/d/1zpariDt1wa5bMrqunDBFtdcqZnxudomP/view?usp=drivesdk).
+Notebook huấn luyện và kết quả của run đã chọn nằm trong
+[báo cáo ResNet18](../reports/resnet18.md) và
+[báo cáo MobileNetV2](../reports/mobilenetv2.md).
 
-## Cloud – Streamlit Community Cloud
+## Chức năng và kiểm thử
 
-1. Commit các file patch lên nhánh `feature/resnet18-app`; giữ results CNN/ResNet18 trên Git. Không commit file `.pth`.
-2. Chỉ nếu trưởng nhóm đồng ý công khai **riêng file checkpoint**, đặt quyền Drive của file là Anyone with the link / Viewer. Không mở quyền cả dataset hoặc thư mục nhóm. Nếu không được phép chia sẻ, cần chọn giải pháp lưu model có xác thực khác; bản gdown này không hỗ trợ file private.
-3. Đăng nhập https://share.streamlit.io bằng GitHub có quyền repo, Create app, chọn repo `khanhletoichoi/rice-disease-classification`, branch `feature/resnet18-app` (hoặc main sau merge), main file `app/main.py`. Đặt Python 3.12 trong Advanced settings.
-4. Trong Advanced settings → Secrets, nhập:
+- **Nhận diện** nhận JPG/JPEG/PNG hoặc chọn trực tiếp từ 21 ảnh mẫu có nhãn nguồn trong `sample/`, kiểm tra kích thước, độ sáng, độ tương phản và
+  độ nét. App dùng `src.inference.load_predictor` để hiển thị Top-3 và điểm
+  Softmax. Ngưỡng kiểm tra ảnh và ngưỡng Softmax hiện là các thiết lập minh họa
+  chưa hiệu chuẩn. Ngưỡng Softmax mặc định là 70%. Thay đổi ngưỡng chỉ thay đổi
+  quyết định hiển thị kết luận sơ bộ. Có thể bật Grad-CAM cho cả ba mô hình.
+  Khi có dự đoán, bản đồ nhiệt giải thích lớp đứng đầu kể cả khi điểm thấp hơn ngưỡng.
+- **Dashboard** đọc kết quả Test đã lưu và dùng run `aug` đã chốt cho
+  MobileNetV2, hiện bảng latency CPU khớp run từ benchmark chung; nếu đã chạy đánh giá Quality/Confidence, hiển thị bảng ba phương án trong chi tiết run. Trang **Hướng dẫn** giải thích cách chọn ảnh và đọc kết quả.
 
-```toml
-RICE_DRIVE_FILE_ID = "1zpariDt1wa5bMrqunDBFtdcqZnxudomP"
-RICE_CHECKPOINT_SHA256 = "74eea26349f6615d08a5a94fb3bd06c56e1237e21e691427cd011a560350c726"
+```powershell
+python -m tests.test_resnet18_app
+python -m tests.test_app_features
 ```
 
-Không ghi secrets vào Git. App tải qua gdown lần đầu khi thiếu local checkpoint, kiểm tra SHA-256 trước khi chuyển file và nạp bằng `weights_only=True`. Nếu đổi checkpoint, cập nhật ID và checksum đồng thời, khởi động lại với cache/file cũ được xóa. `app/requirements.txt` ưu tiên cho cloud và dùng PyTorch CPU 2.10.0 + torchvision 0.25.0 (cặp đã test logic CPU trong môi trường kiểm thử); dependency cloud/Streamlit chưa chạy thực tế. Nếu lỗi tải Drive, xác minh quyền, quota và file đúng; không tắt checksum. Local không cần gdown nếu checkpoint tồn tại.
-5. Deploy, xem log, kiểm tra cả 3 trang, 3 ảnh có nhãn, ảnh lỗi, ảnh mờ và Grad-CAM; ghi lại URL thực tế. Không tuyên bố deploy thành công trước khi có URL hoạt động.
+Để chạy thêm `python -m tests.smoke_test`, cài các thư viện đánh giá trong
+`requirements.txt` cùng bộ phụ thuộc của app.
 
-Tài liệu: https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy
+## Cấu hình Streamlit Community Cloud
 
-## Kiểm thử đã thực hiện
+1. Đăng nhập bằng tài khoản GitHub có quyền quản trị repo và cấp cho Streamlit
+   quyền đọc repo riêng tư. Trong **Create app**, chọn
+   `khanhletoichoi/rice-disease-classification`, nhánh `main` và
+   entrypoint `app/main.py`. Chọn **Python 3.12** trong **Advanced settings**.
+2. App mặc định dùng checkpoint MobileNetV2 có trong repo. Nếu muốn ghi rõ
+   đường dẫn, đặt trong **Secrets**:
 
-- `tests.smoke_test`: PASS; `tests.test_resnet18_app`: PASS; `tests.test_app_features`: 6/6 PASS. Bridge test dùng module giả lập; download cloud dùng gdown giả lập.
-- Checkpoint thật SHA-256 khớp metadata Drive; nạp CPU weights_only thành công. 3 ảnh Test cố định lấy từ lớp 15/9/0 dự đoán đúng, điểm Softmax lần lượt 99.9947%, 99.9976%, 99.9986%; quality pass và heatmap 224×224 cho cả ba. Đây là smoke test, không phải phép đánh giá độc lập hay cơ sở điều chỉnh ngưỡng.
-- Dashboard đọc hai run thực tế, cùng dataset revision và Test N=2850.
-- Chưa test trực tiếp UI phiên bản mới (môi trường thiếu Streamlit); chưa xác minh API thật của Phat Duong, chưa triển khai cloud hoặc thay đổi quyền Drive.
+   ```toml
+   RICE_CHECKPOINT = "checkpoints/mobilenetv2/best_model.pth"
+   ```
+
+   Dùng `RICE_CHECKPOINT_SHA256` nếu cần xác minh checkpoint khi nạp. Bộ tải
+   Drive tùy chọn cần cả `RICE_DRIVE_FILE_ID` và SHA-256 của checkpoint. Giữ
+   thông tin xác thực trong phần cấu hình của môi trường chạy.
+3. Sau khi build xong, kiểm tra ba trang, ảnh hợp lệ, ảnh mờ và tệp lỗi. Bật
+   **Public** trong **Sharing** và thử URL bằng cửa sổ ẩn danh trước khi ghi
+   vào báo cáo.
+
+[Hướng dẫn tạo app](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy)
+và [quyền xem](https://docs.streamlit.io/deploy/streamlit-community-cloud/share-your-app).
+
+
+## Kiểm thử demo trước khi trình bày
+
+Chạy tại root sau khi cài dependencies:
+
+```powershell
+python -m unittest -v tests.test_selective_evaluation tests.test_demo_samples tests.test_evaluation_artifacts
+python -m tests.test_app_demo
+python -m tests.test_app_features
+python -m tests.test_resnet18_app
+python -m tests.smoke_test
+```
+
+`test_app_demo` kiểm tra checkpoint thật của ba mô hình, Top-3, Grad-CAM và
+chạy lại inference; có thể dự đoán sai nhãn ảnh mẫu mà pipeline vẫn hoạt động.
+Không dùng kết quả của một ảnh mẫu để kết luận Accuracy.
+
+Demo UI: Dashboard → chọn run ResNet18 → xem curves, confusion matrix, latency;
+chuyển Nhận diện → ảnh mẫu Đốm Nâu hoặc ảnh khác qua quality gate → chọn
+ResNet18 → Phân tích → Top-3, Grad-CAM → đổi ngưỡng → đổi mô hình và phân tích
+lại → tải ảnh mờ / ảnh lỗi để minh họa kiểm soát đầu vào. Nếu ảnh mẫu không
+qua quality gate, chọn ảnh khác; không vô hiệu hóa kiểm tra chỉ để demo.
+Giải thích rằng ảnh mẫu đến từ cùng nguồn dữ liệu, không phải độc lập.
+Các tính năng UI mới cần được thử trực tiếp trên Streamlit sau khi cài.
+
+## Đánh giá tính năng kiểm tra chất lượng và ngưỡng tin cậy
+
+Chạy sau khi chọn checkpoint, không huấn luyện lại. Ví dụ với ResNet18:
+
+```powershell
+python -m app.evaluate_selective --dataset "D:\RiceProject\processed_dataset" --checkpoint checkpoints/resnet18/best_model.pth --output results/resnet18/finetune-20261210T162516405498Z/selective --threads 2
+```
+
+Sửa đường dẫn dataset theo nơi lưu thực tế. Output phải là thư mục mới, tránh
+ghi đè kết quả. Với MobileNetV2 đã chọn, thay checkpoint bằng
+`checkpoints/mobilenetv2/best_model.pth` và output bằng
+`results/mobilenetv2/aug/selective`. Có thể chạy trên Colab theo notebook
+`notebooks/04_ricecare_selective_colab.ipynb` (cần source ZIP và file checkpoint
+trên Drive). Số mẫu, 21 lớp và mapping phải khớp dataset đã xử lý.
+
+- Lựa chọn ngưỡng chỉ trên Validation 2.858 ảnh, từ 0.50 đến 0.95 cách 0.05.
+- Tiêu chí đề xuất: tối đa hóa Macro-F1 trên ảnh chấp nhận với coverage tối
+  thiểu 90% *trong số ảnh qua quality gate*; sau đó mới chạy Test 2.850 ảnh.
+  Nếu không đạt floor, dừng và xem xét Validation; không dùng Test để sửa ngưỡng.
+- `protocol.json`: model, epoch, checksum, ngưỡng, điều kiện đo.
+  `validation_thresholds.csv`: sweep Validation.
+  `metrics.json`: ba phương án trên Validation và Test. Copy cả ba file vào
+  thư mục `selective/` của đúng run; commit các file nhỏ đó, không commit trọng số.
+- Kết quả Test trong dashboard không phải độ chính xác của ảnh chụp ngoài thực địa.
+  Đọc Macro-F1 trên ảnh chấp nhận cùng coverage/ tỷ lệ từ chối và tỷ lệ lỗi còn lại.
+  Không tự động đổi ngưỡng UI 70% trước khi nhóm xem kết quả Validation.

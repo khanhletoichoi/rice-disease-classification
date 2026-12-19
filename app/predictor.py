@@ -1,17 +1,17 @@
-"""Shared inference bridge; local ResNet18/CNN fallback and Grad-CAM.
+"""Shared inference bridge with Grad-CAM for the three RiceCare models.
 Expected shared contract: load_predictor(path, device='cpu') -> callable(PIL.Image).
 Output: label, confidence [0,1], optional top3 (same row schema).
 """
-from pathlib import Path
+from functools import cached_property
 from threading import RLock
 import math
 import numpy as np
 import torch
 from PIL import Image, ImageOps
-from torchvision import transforms
 from src.dataset import load_label_mapping
+from src.inference import ROOT, preprocess
 
-ROOT = Path(__file__).resolve().parents[1]
+GRADCAM_MODELS = {'cnn', 'mobilenetv2', 'resnet18'}
 
 
 def padded_image(image, config):
@@ -21,10 +21,6 @@ def padded_image(image, config):
         raise ValueError('Unsupported resize interpolation')
     return ImageOps.pad(image.convert('RGB'), (224, 224), method=Image.Resampling.LANCZOS,
                         color=tuple(config['padding_color']), centering=(0.5, 0.5))
-
-
-def preprocess(image, config):
-    return transforms.Compose([transforms.ToTensor(), transforms.Normalize(config['mean'], config['std'])])(padded_image(image, config)).unsqueeze(0)
 
 
 def validate_prediction(result):
@@ -43,8 +39,6 @@ def validate_prediction(result):
 
 
 class LocalPredictor:
-    backend = 'Local fallback'
-
     def __init__(self, path, device='cpu'):
         checkpoint = torch.load(path, map_location='cpu', weights_only=True)
         self.mapping = load_label_mapping(ROOT/'config/label_mapping.json')
@@ -54,9 +48,15 @@ class LocalPredictor:
         if self.name == 'resnet18':
             from src.models.resnet18 import build_resnet18
             model = build_resnet18(pretrained=False)
+            self.target_layer = model.layer4[-1]
         elif self.name == 'cnn':
             from src.models.cnn import BaselineCNN
             model = BaselineCNN()
+            self.target_layer = model.features[2]
+        elif self.name == 'mobilenetv2':
+            from src.models.mobilenetv2 import build_mobilenetv2
+            model = build_mobilenetv2(pretrained=False)
+            self.target_layer = model.features[-1]
         else:
             raise ValueError('This model needs the shared src/inference.py integration')
         model.load_state_dict(checkpoint['model_state_dict'], strict=True)
@@ -78,12 +78,10 @@ class LocalPredictor:
 
     def gradcam(self, image, label):
         """Return overlay in padded 224x224 model coordinates, plus heatmap."""
-        if self.name != 'resnet18':
-            raise ValueError('Grad-CAM is implemented for ResNet18 only')
         target = self.mapping[label]
         features = []
         with self.lock, torch.enable_grad():
-            handle = self.model.layer4[-1].register_forward_hook(lambda _, __, output: features.append(output))
+            handle = self.target_layer.register_forward_hook(lambda _, __, output: features.append(output))
             try:
                 x = preprocess(image, self.config).to(self.device).requires_grad_(True)
                 logits = self.model(x)
@@ -120,8 +118,19 @@ class SharedPredictor:
         with self.lock:
             return validate_prediction(self.predict(image))
 
+    @cached_property
+    def model_name(self):
+        checkpoint = torch.load(self.path, map_location='cpu', weights_only=True)
+        return checkpoint['model_name']
+
+    @property
+    def supports_gradcam(self):
+        return self.model_name in GRADCAM_MODELS
+
     def gradcam(self, image, label):
         # Use same checkpoint, independently verify target agrees with shared prediction.
+        if not self.supports_gradcam:
+            raise ValueError(f'Grad-CAM is not available for {self.model_name}')
         with self.lock:
             if self.explainer is None:
                 self.explainer = LocalPredictor(self.path, self.device)
@@ -135,12 +144,6 @@ def local_predictor(path, device='cpu'):
 
 
 def load_predictor(path, device='cpu'):
-    try:
-        from src.inference import load_predictor as shared_loader
-    except ModuleNotFoundError as exc:
-        if exc.name != 'src.inference':
-            raise
-        return local_predictor(path, device)
-    except ImportError as exc:
-        raise RuntimeError('Shared inference API incompatible; see app/README.md') from exc
+    from src.inference import load_predictor as shared_loader
+
     return SharedPredictor(shared_loader, path, device)
