@@ -1,0 +1,13 @@
+{
+  "selected_configuration": "aug",
+  "validation_macro_f1": 0.9828873162533954,
+  "test_metrics": {
+    "accuracy": 0.9891228070175438,
+    "macro_precision": 0.9813830199859123,
+    "macro_recall": 0.9814594854126196,
+    "macro_f1": 0.9812510515206593,
+    "num_samples": 2850,
+    "loss": 0.03603028703709705
+  },
+  "checkpoint_path": "/content/mobilenetv2_colab/best_model.pth"
+}

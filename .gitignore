@@ -241,6 +241,10 @@ weights/
 *.pt
 *.ckpt
 *.onnx
+# Selected checkpoints for the RiceCare demo
+!/checkpoints/cnn/best_model.pth
+!/checkpoints/mobilenetv2/best_model.pth
+!/checkpoints/resnet18/best_model.pth
 
 # Large archives
 *.zip

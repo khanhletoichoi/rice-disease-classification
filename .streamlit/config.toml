@@ -1,4 +1,17 @@
 [theme]
-primaryColor = "#27834D"
+base = "light"
+primaryColor = "#287349"
+backgroundColor = "#F8FAF7"
+secondaryBackgroundColor = "#EDF4ED"
+textColor = "#1E3428"
+borderColor = "#D3E2D6"
+paddingTop = "1rem"
+chartCategoricalColors = ["#287349", "#477795", "#A16D31", "#688451"]
+showSidebarBorder = true
+
+[theme.sidebar]
+backgroundColor = "#E8F2E8"
+secondaryBackgroundColor = "#F8FAF7"
+
 [server]
 maxUploadSize = 10

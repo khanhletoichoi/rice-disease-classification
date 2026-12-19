@@ -1,0 +1,61 @@
+{
+  "seed": 42,
+  "image_size": 224,
+  "batch_size": 32,
+  "mean": [
+    0.485,
+    0.456,
+    0.406
+  ],
+  "std": [
+    0.229,
+    0.224,
+    0.225
+  ],
+  "augmentation": true,
+  "architecture": "mobilenetv2",
+  "pretrained": true,
+  "pretrained_weights": "IMAGENET1K_V2",
+  "freezing": "none",
+  "dropout": 0.2,
+  "learning_rate": 0.0001,
+  "use_class_weights": false,
+  "scheduler": null,
+  "dataset_revision": "c8ed15d1572a5bdcd6368cb5aa6e2b0de36a44c3",
+  "resize": "aspect_ratio_preserving_pad",
+  "padding_color": [
+    128,
+    128,
+    128
+  ],
+  "resize_interpolation": "LANCZOS",
+  "num_workers": 2,
+  "augmentation_operations": [
+    "RandomHorizontalFlip(p=0.5)",
+    "RandomRotation(10, fill=128)",
+    "ColorJitter(0.1, 0.1, 0.1)"
+  ],
+  "gpu_name": "Tesla T4",
+  "model_name": "mobilenetv2",
+  "num_classes": 21,
+  "epochs": 15,
+  "early_stopping_patience": 4,
+  "optimizer": "Adam",
+  "learning_rates": [
+    0.0001
+  ],
+  "loss_function": "CrossEntropyLoss",
+  "class_weights": null,
+  "torch_version": "2.14.1+cu130",
+  "device": "cuda",
+  "dependencies": {
+    "torch": "2.14.1+cu130",
+    "torchvision": "0.29.1+cu130",
+    "numpy": "2.4.6",
+    "pandas": "2.2.3",
+    "matplotlib": "3.10.0",
+    "scikit-learn": "1.6.1",
+    "Pillow": "13.0.0"
+  },
+  "selection_metric": "macro_f1"
+}
